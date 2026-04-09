@@ -1,7 +1,9 @@
 # Overview
 ## Aim of the project
 
+To assemble the genome of _Enterrococus faecium_, evaluate differentially expressed genes and identify essential genes in human serum conditions as well as evaluate the antibiotic resistance potential.
 
+The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinants of vancomycin-resistant Enterococcus faecium during growth in human serum_](https://pmc.ncbi.nlm.nih.gov/articles/PMC5699109/) by Zhang et al. (2017)
 ## Goals
 1. Assemble the genome of _Enterrococus faecium_ using short-read and long-read sequencing reads;
 2. Annotate the assembled genome of _Enterrococus faecium_;
@@ -66,6 +68,29 @@
 
 # Time plan
 
+| Analysis | Software | Input | Output | Time | Due date |
+|---|---|---|---|---|---|
+| PacBio reads inspection | SeqKit | .fastq.gz | .txt | <2 min (?) | 04-15 |
+| PacBio assembly | Canu | .fastq.gz | .fasta | ~2.5 h | 04-15 |
+| Post QC | QUAST, BUSCO, CheckM | .fasta | .html / .txt / .txt | <15 min / <15 min (?) / <10 min (?) | 04-15 |
+| Illumina QC + trimming + post trimming QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-17 |
+| Mapping Illumina reads | BWA, SAMtools | .fasta, .fq | .sam / bam | ~30 min / ~30 min (?) | 04-17 |
+| Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-19 |
+| Post QC | QUAST, BUSCO, CheckM | .fasta | .html / .txt / .txt | <15 min / <15 min (?) / <10 min (?) | 04-21 |
+| Nanopore reads inspection | SeqKit | .fastq.gz | .txt | <2 min (?) | 04-21 |
+| Nanopore + Illumina assembly | SPAdes | .fastq.gz | .fasta | ~2 h | 04-23 |
+| Post QC | QUAST, BUSCO, CheckM | .fasta | .html / .txt / .txt | <15 min / <15 min (?) / <10 min (?) | 04-23 |
+| Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-25 |
+| Comparison of genomes | MUMmer | .fasta, .fna | .png | <5 min | 04-27 |
+| Genome annotation | Prokka, EggNOG-mapper | .fasta | .gff | <5 min / 13 h | 04-27 |
+| Synteny comparison | BLASTn, Artemis | .fasta, .fna | .tsv / .png | <1 min | 04-27 |
+| RNA-seq Illumina QC + trimming + post QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-27 |
+| Mapping of assembled genome and RNA-seq | BWA | .fasta, .fq | .sam | ~30 min | 04-28 |
+| Processing of mapping | SAMtools | .sam | .bam | ~30 min (?) | 04-28 |
+| Reads counting | HTSeq | .gff, .bam | .readcount.txt | ~2–7 h | 05-05 |
+| Differential expression | DESeq2 | .readcount.txt | .png | - | 05-09 |
+| Antibiotic resistance evaluation | ? | ? | ? | ? | 05-13 (extra) |
+| Essential gene analysis | ? | ? | ? | ? | 05-18 (extra) |
 
 # Project organization
 

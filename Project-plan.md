@@ -46,7 +46,9 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 * Refinement of the annotation (possible extra analysis)
 
 **3. Synteny comparison with a closely related genome:**
-* Dot plot creation and analysis (MUMmer)
+
+* Blast search (BLASTn)
+* Visualization (Artemis)
 
 **4. RNA-Seq reads alignment against the assembled genome:**
 * RNA-seq reads QC (FASTQC)
@@ -94,3 +96,6 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 
 # Project organization
 
+This is an idea of how the files will be organised:
+
+![alt](https://github.com/greta-p02/Genome_analysis/blob/main/images/file_organisation.png)

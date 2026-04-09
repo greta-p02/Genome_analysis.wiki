@@ -27,7 +27,7 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 **1. Genome assembly:**
 * With PacBio reads:
     * Assembly (Canu)
-    * Polishing with Illumina reads (BWA, SAMtools)
+    * Mapping with Illumina reads (BWA, SAMtools)
     * Polishing (Pilon)
     * Post QC (QUAST, BUSCO, CheckM)
 * With Nanopore + Illumina reads:

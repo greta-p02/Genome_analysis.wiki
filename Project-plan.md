@@ -71,9 +71,9 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 
 | Analysis | Software | Input | Output | Time | Due date |
 |---|---|---|---|---|---|
+| Illumina QC + trimming + post trimming QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-15 |
 | PacBio assembly | Canu | .fastq.gz | .fasta | ~2.5 h | 04-15 |
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-15 |
-| Illumina QC + trimming + post trimming QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-17 |
 | Mapping Illumina reads | BWA, SAMtools | .fasta, .fq | .sam / bam | ~30 min / ~30 min (?) | 04-17 |
 | Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-19 |
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-21 |

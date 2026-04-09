@@ -37,6 +37,7 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
     * Illumina reads trimming (Trimmomatic)
     * Illumina reads QC after trimming (FASTQC)
     * Assembly (SPAdes)
+    * Polishing (Pilon)
     * Post QC (QUAST, BUSCO, CheckM)
 * Structural comparison between the two assembled genomes (MUMmer)
 
@@ -74,15 +75,16 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 |---|---|---|---|---|---|
 | PacBio reads inspection | SeqKit | .fastq.gz | .txt | <2 min (?) | 04-15 |
 | PacBio assembly | Canu | .fastq.gz | .fasta | ~2.5 h | 04-15 |
-| Post QC | QUAST, BUSCO, CheckM | .fasta | .html / .txt / .txt | <15 min / <15 min (?) / <10 min (?) | 04-15 |
+| Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-15 |
 | Illumina QC + trimming + post trimming QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-17 |
 | Mapping Illumina reads | BWA, SAMtools | .fasta, .fq | .sam / bam | ~30 min / ~30 min (?) | 04-17 |
 | Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-19 |
-| Post QC | QUAST, BUSCO, CheckM | .fasta | .html / .txt / .txt | <15 min / <15 min (?) / <10 min (?) | 04-21 |
+| Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-21 |
 | Nanopore reads inspection | SeqKit | .fastq.gz | .txt | <2 min (?) | 04-21 |
 | Nanopore + Illumina assembly | SPAdes | .fastq.gz | .fasta | ~2 h | 04-23 |
-| Post QC | QUAST, BUSCO, CheckM | .fasta | .html / .txt / .txt | <15 min / <15 min (?) / <10 min (?) | 04-23 |
+| Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-23 |
 | Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-25 |
+| Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-25 |
 | Comparison of genomes | MUMmer | .fasta, .fna | .png | <5 min | 04-27 |
 | Genome annotation | Prokka, EggNOG-mapper | .fasta | .gff | <5 min / 13 h | 04-27 |
 | Synteny comparison | BLASTn, Artemis | .fasta, .fna | .tsv / .png | <1 min | 04-27 |

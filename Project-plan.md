@@ -26,13 +26,11 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 
 **1. Genome assembly:**
 * With PacBio reads:
-    * Pre-assembly inspection (SeqKit)
     * Assembly (Canu)
     * Polishing with Illumina reads (BWA, SAMtools)
     * Polishing (Pilon)
     * Post QC (QUAST, BUSCO, CheckM)
 * With Nanopore + Illumina reads:
-    * Pre-assembly inspection of Nanopore reads (SeqKit)
     * Illumina reads QC (FASTQC)
     * Illumina reads trimming (Trimmomatic)
     * Illumina reads QC after trimming (FASTQC)
@@ -73,14 +71,12 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 
 | Analysis | Software | Input | Output | Time | Due date |
 |---|---|---|---|---|---|
-| PacBio reads inspection | SeqKit | .fastq.gz | .txt | <2 min (?) | 04-15 |
 | PacBio assembly | Canu | .fastq.gz | .fasta | ~2.5 h | 04-15 |
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-15 |
 | Illumina QC + trimming + post trimming QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-17 |
 | Mapping Illumina reads | BWA, SAMtools | .fasta, .fq | .sam / bam | ~30 min / ~30 min (?) | 04-17 |
 | Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-19 |
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-21 |
-| Nanopore reads inspection | SeqKit | .fastq.gz | .txt | <2 min (?) | 04-21 |
 | Nanopore + Illumina assembly | SPAdes | .fastq.gz | .fasta | ~2 h | 04-23 |
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-23 |
 | Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-25 |

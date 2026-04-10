@@ -96,4 +96,4 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 
 This is an idea of how the files will be organised:
 
-![alt](https://github.com/greta-p02/Genome_analysis/blob/main/images/file_organisation.png)
+<img width="542" height="247" alt="image" src="https://github.com/user-attachments/assets/90686bdb-6463-491c-9de6-a13e9ae9108d" />

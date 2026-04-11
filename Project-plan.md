@@ -79,8 +79,6 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-21 |
 | Nanopore + Illumina assembly | SPAdes | .fastq.gz | .fasta | ~2 h | 04-23 |
 | Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-23 |
-| Polishing | Pilon | .fasta, .bam | .fasta | ~2 h (?) | 04-25 |
-| Post QC | QUAST, BUSCO | .fasta | .html / .txt | <15 min / <15 min (?) | 04-25 |
 | Comparison of genomes | MUMmer | .fasta, .fna | .png | <5 min | 04-27 |
 | Genome annotation | Prokka, EggNOG-mapper | .fasta | .gff | <5 min / 13 h | 04-27 |
 | Synteny comparison | BLASTn, Artemis | .fasta, .fna | .tsv / .png | <1 min | 04-27 |

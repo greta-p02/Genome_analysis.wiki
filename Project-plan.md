@@ -1,15 +1,15 @@
 # Overview
 ## Aim of the project
 
-To assemble the genome of _Enteroccocus faecium_, evaluate differentially expressed genes and identify essential genes in human serum conditions as well as evaluate the antibiotic resistance potential.
+To assemble the genome of _Enterococcus faecium_, evaluate differentially expressed genes and identify essential genes in human serum conditions as well as evaluate the antibiotic resistance potential.
 
 The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinants of vancomycin-resistant Enterococcus faecium during growth in human serum_](https://pmc.ncbi.nlm.nih.gov/articles/PMC5699109/) by Zhang et al. (2017)
 ## Goals
 1. Assemble the genome of _Enterococcus faecium_ using short-read and long-read sequencing reads;
 2. Annotate the assembled genome of _Enterococcus faecium_;
 3. Compare the synteny of assembled genome with an (organism) reference genome;
-4. Analyze differential RNA expression of _Enteroccocus faecium_ in human serum
-5. Evaluate antibiotic resistance potential of _Enteroccocus faecium_ (possible extra analysis)
+4. Analyze differential RNA expression of _Enterococcus faecium_ in human serum
+5. Evaluate antibiotic resistance potential of _Enterococcus faecium_ (possible extra analysis)
 6. Identify essential genes for growth in human serum based on the Tn-Seq data analysis (possible extra analysis)
 
 ## Data used in the project

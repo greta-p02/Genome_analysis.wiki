@@ -93,17 +93,19 @@ Options meanings:
 * **--nanopore** input of raw Nanopore data
 * **-o** output directory
 
-**3. Which assembly is more suitable for downstream analyses? Why?**
+Questions:
 
-Canu assembly is more suitable for downstream analyses as it was able to produce a contig the same length as was reported in the paper. Also the metrics of this assembly are better.
+**1. Which assembly is more suitable for downstream analyses? Why?**
+
+Canu assembly is more suitable for downstream analyses as it was able to produce a contig that is the same length as was reported in the paper. Also the metrics of this assembly are better and overall it has less contigs. BUSCO score was pretty much the same for both assemblies, therefore I think going with the assembly that is less fragmented (Canu) is a better choice.
 
 **2. What is the size of the largest contig of each assembly?**
 
-Largest contig of Canu is 2763566 and largest contig of SPAdes is 840748 which means that Canu was able to produce a way longer continuous sequence.
+Largest contig of Canu is 2763566 and largest contig of SPAdes is 840748 which means that Canu was able to produce a way longer continuous sequence which based on the paper should contain the whole bacterial chromosome.
 
 **3. Which assembly do you think is more accurate?**
 
-I think Canu is more accurate because it has assembled a whole chromosome and SPAdes assembly is fragmented.
+I think Canu is more accurate because it has assembled a whole chromosome and SPAdes assembly is fragmented. They both contain all the necessary BUSCOS but the structure of Canu is better.
 
 **4. Compare total assembly length to known/expected genome size**
 
@@ -122,9 +124,25 @@ Comparing it to other assemblies we can see that considering just the length, my
 
 ## QUAST
 
-QUAST produces an html report of basic statistics about the assembly, like number of contigs, N50, L50 as well as other quality metrics. It also compares it to a reference genome to asses completeness and structure of the genome.
+QUAST (version 5.3.0) was used for evaluation of the assemblies. QUAST produces an html report of basic statistics about the assembly, like number of contigs, N50, L50 as well as other quality metrics. It also compares it to a reference genome to asses completeness and structure of the genome.
 
 NCBI accession number for the reference genome: [GCF_009734005.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) 
+
+```bash
+quast.py \
+$assemblycanu \
+$assemblyspades \
+--labels Canu,SPAdes \
+-r $reference \
+--threads 2 \
+-o $output
+```
+
+Options meanings:
+* **--labels** names for different assemblies that will be shown in the report (in order of inputs)
+* **-r** input of reference genome 
+* **--threads** number of cores
+* **-o** output directory
 
 <img src="https://github.com/user-attachments/assets/7fecfd19-67c2-4f4c-ad78-c0cbed7acb7b" width="300">  
 
@@ -137,39 +155,117 @@ From looking at the report we can see that Canu was able to produce one long con
 Most of the bases were aligned to the reference genome in both Canu and SPAdes assemblies. Canu assembly is a lot closer to the reference genome compared to SPAdes. The first contig of Canu assembly resembles a reference genome pretty closely length-wise (~2.77 mb), while SPAdes's longest contig was only ~841kb. However looking at the similarity statistics part of the report, it shows that based on the reference, there are 0 similar correct contigs and 63 similar misassembled blocks in both Canu and SPAdes assemblies. The difference between the assemblies and the reference might be due to the fact that the reference genome of _E. faecium_ is a different strain (SRR24) than what was used in the paper that produced sequencing data (E745). Because of that, this does not necessarily make the assembly incorrect, the differences that we see might be caused by the genomic rearrangements between different strains.
 
 **8. Do you think your assembly is better/worse than the public one?**
+
 I think SPAdes assembly is definitely worse than the rference assembly as it is much more fragmented and was unable to produce one long bacterial chromosome. Canu assembly might be pretty good, keeping in mind that there is no reference genome of this specific strain that was used in the study. The main chromosome length was close to the expected length. However, I do not think the assembly is better. One thing to keep in mind is that bacterial genomes are circular and this genome was assembled as a linear chromosome, therefore circularization would be needed to make the assembly more accurate. Also, the difference between strains makes the direct comparison more difficult.
 
-### BUSCO Canu
+## BUSCO
 
-<img width="638" height="417" alt="image" src="https://github.com/user-attachments/assets/834abd94-9d4e-4779-b56b-4096bd699f8f" />
+BUSCO (version 5.8.2) was used for further evaluation of the assemblies. BUSCO evaluates the assembly based on conserved orthologous genes that are expected to be found in a particular organism's genome.  
+Here it was evaluated using Firmicutes phylum dataset of orthologous genes as _E. faecium_ belongs to this phylum. Phylum-level data was chosen for comparison instead of, for example, order because a phylum is more broad so the evaluation might be more stable.
 
-### BUSCO SPAdes
+```bash
+busco \
+-i $assemblycanu \
+-c 2 \
+-m genome \
+-l firmicutes_odb10 \
+-o canu_f \
+--out_path $output
+```
 
-<img width="627" height="407" alt="image" src="https://github.com/user-attachments/assets/06cd465d-7594-46cc-a2ad-ce8380efd12d" />
+Options meanings:
+* **-i** input of the assembly
+* **-c** number of cores
+* **-m** assesment mode
+* **-l** BUSCO lineage dataset to be used
+* **-o** prefix for folders and files
+* **--out_path** output directory
+
+### Canu
+
+<img src="https://github.com/user-attachments/assets/a7df04a9-ff11-4894-86fb-a4f21f0ddd20" width="400">
+
+The results show that nearly all expected BUSCOS were found and almost all of them are single copy, which is good for a bacterial genome. 4 of them were duplicated and 2 were fragmented. This suggests a good overall completeness of assembly.
+
+### SPAdes
+
+<img src="https://github.com/user-attachments/assets/a619c82b-fa46-4599-bd9a-d77568ba84d6" width="400">
+
+Similar to the results of Canu assembly, SPAdes also demonstrate nearly all BUSCOS to be found, it even contains one more complete BUSCO than the Canu assembly and one fewer fragmented BUSCO.
 
 ### MUMmer
 
 Canu against ref
 
-<img width="605" height="608" alt="image" src="https://github.com/user-attachments/assets/602f5eb2-7ee7-4795-8efa-b4083e2d153e" />
+<img src="https://github.com/user-attachments/assets/602f5eb2-7ee7-4795-8efa-b4083e2d153e" width="400">
 
 SPAdes against ref
 
-<img width="605" height="606" alt="image" src="https://github.com/user-attachments/assets/09894e0b-8d96-4492-9b7c-f8b8f8356a87" />
+<img src="https://github.com/user-attachments/assets/09894e0b-8d96-4492-9b7c-f8b8f8356a87" width="400">
 
 Canu against SPAdes
 
-<img width="607" height="602" alt="image" src="https://github.com/user-attachments/assets/e43f2835-1197-4a15-8b2c-061b1fc3ba6c" />
+<img src="https://github.com/user-attachments/assets/e43f2835-1197-4a15-8b2c-061b1fc3ba6c" width="400">
 
-###Polishing Canu assembly
+# Polishing the Canu assembly (extra analysis)
 
-## QUAST
+##Polishing
 
+After evaluating the assemblies, Canu assembly was selected for downstream analyses. The next step was polishing the chosen assembly. For that Pilon (version 1.24) was used. Pilon uses short reads to improve the assemblies by correcting bases and small indels, therefore here Illumina paired-end short reads (the same sequencing data that was used for SPAdes hybrid assmbly) were used. For Pilon to make the corrections, first the short reads need to be mapped to the assembly. mem from bwa (version 0.7.19) was used to map the reads and SAMtools (version 1.22.1) were used to sort and index the mapped reads. 
 
+Mapping of the reads:
 
-<img width="452" height="413" alt="image" src="https://github.com/user-attachments/assets/27078fdb-b98f-41dd-9c88-fbe37803415c" />
+```bash
+bwa index $assemblycanu
 
-<img width="452" height="452" alt="image" src="https://github.com/user-attachments/assets/2c6ceebe-c2eb-47be-b47e-2f670333baa3" />
+bwa mem \
+$assemblycanu $illumina1 $illumina2 -t 2 | samtools sort -@ 2 -o $output/canu_sorted.bam
+
+samtools index -@ 2 $output/canu_sorted.bam
+```
+
+Options meanings:
+* **-t** number of cores
+* **-@** number of cores
+* **-o** output file
+
+Polishing with Pilon:
+
+```bash
+pilon \
+--genome $assemblycanu \
+--frags $bamfile \
+--output 1_pilon_canu \
+--outdir $output \
+--changes \
+--tracks \
+--threads 2
+```
+
+Options meanings:
+* **--genome** genome assembly
+* **--frags** mapped and indexed Illumina reads
+* **--output** prefix for outputs
+* **--outdir** output directory
+* **--changes** produces a file that contains information about changes that were made to the assembly
+* **--tracks** writes files that are suitable for viewing in a genome browser
+* **--threads** number of cores
+
+## Assesment of the polishing
+
+To asses the polishing step the same scripts of QUAST and BUSCO were ran on the new polished assembly produced by Pilon.
+
+**QUAST**
+
+<img src="https://github.com/user-attachments/assets/b3c3a9ae-8848-42fe-8c58-d236b0c6b5f8" width="250">
+<img src="https://github.com/user-attachments/assets/db3ec106-14d8-440c-9068-aeb88a39f32e" width="600">
+
+**BUSCO**
+
+<img src="https://github.com/user-attachments/assets/597f4dba-0930-451c-ba4d-a4e923fecac2" width="450">
+
+**Questions:**
+
 
 # Annotation of Canu assembly
 

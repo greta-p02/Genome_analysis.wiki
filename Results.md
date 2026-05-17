@@ -47,6 +47,7 @@ you get any)?**
 Canu outputs a file that contains different histograms and tables that represent information of what happened to the data during all the different processes of assembly (read processing, trimming, unitigging, etc). You can find read lengths, bases, how many reads/bases were discarded and why (sequence length, overlaps...), there is information about k-mers, the histograms display sequence amount and length distributions.
 
 **2. What intermediate steps generate informative output about the assembly?**
+
 You can see informative statistics about correction, trimming, splitting and unitigging steps of the assembly. The correction and trimming parts provide information about how many reads were processed and how many reads were discarded due to being too short or having no overlaps. Unitigging statistics are also important as we can see how many of the overlapping reads were merged into contigs.
 
 **3. How many contigs do you expect? How many do you obtain?**
@@ -75,30 +76,68 @@ It can correct wrong bases that might have been introduced due to sequencing err
 
 ## Nanopore + Illumina reads assembly using SPAdes (extra analysis)
 
-The genome was also assembled using a hybrid assembler SPAdes (version 4.2.0) which can combine long reads (Nanopore) and short reads (Illumina).
+The genome was also assembled using a hybrid assembler SPAdes (version 4.2.0) which can combine long reads (Nanopore) and short reads (Illumina). SPAdes constructs a de Brujin graph from Illumina reads and then uses Nanopore reads to resolve repeats and complex regions. Combing both strategies can improve continuity and accuracy of the assembly as Illumina reads are more accurate but short and Nanopore reads are long but more error prone.
 
-## Data QC for Illumina
+```bash
+spades.py \
+-t 2 \
+-1 $rawdata_il1 \
+-2 $rawdata_il2 \
+--nanopore $rawdata_nan \
+-o $output
+```
+Options meanings:
+* **-t** number of cores that can be used
+* **-1** forward Illumina reads 
+* **-2** reverse Illumina reads
+* **--nanopore** input of raw Nanopore data
+* **-o** output directory
 
-Forward
+**3. Which assembly is more suitable for downstream analyses? Why?**
 
-<img width="698" height="317" alt="image" src="https://github.com/user-attachments/assets/2a1c1f85-022f-49a5-8af4-ea0d7a947ff6" />
-<img width="1066" height="771" alt="image" src="https://github.com/user-attachments/assets/2f380098-2fcf-4dc1-9d3c-b84f7dc023cc" />
+Canu assembly is more suitable for downstream analyses as it was able to produce a contig the same length as was reported in the paper. Also the metrics of this assembly are better.
 
+**2. What is the size of the largest contig of each assembly?**
 
-Reverse
+Largest contig of Canu is 2763566 and largest contig of SPAdes is 840748 which means that Canu was able to produce a way longer continuous sequence.
 
-<img width="778" height="375" alt="image" src="https://github.com/user-attachments/assets/e45d8559-d172-4716-bc86-ab92f8452378" />
-<img width="1040" height="742" alt="image" src="https://github.com/user-attachments/assets/46984e2c-5768-4611-849a-fea0e0f6716f" />
+**3. Which assembly do you think is more accurate?**
 
+I think Canu is more accurate because it has assembled a whole chromosome and SPAdes assembly is fragmented.
 
-## SPAdes
+**4. Compare total assembly length to known/expected genome size**
 
-# 2. QC of assemblies
+| Genome/Assembly | Assembly length (bp) |
+|---|---|
+| My assembly (Canu) | 3,135,564 |
+| My assembly (SPAdes) | 3,134,737 |
+| _E. faecium_ E745 strain (paper) | 3,168,410 |
+| _E. faecium_ SRR24 strain (reference) | 2,919,198 |
+| _E. faecium_ DSM 20477 strain | 2,672,229 |
+| _E. faecium_ ISMMS_VRE_1 strain | 3,259,287 |
 
-### QUAST
+Comparing it to other assemblies we can see that considering just the length, my assemblies are pretty similar to others. It is especially very similar to the assembly length of the paper that the sequencing data is from. However just the length of the whole genome is not enough to determine if the assembly is good.
 
-<img width="508" height="518" alt="image" src="https://github.com/user-attachments/assets/2651cfea-231d-4574-9be5-6a9d0e0062b3" />
-<img width="453" height="450" alt="image" src="https://github.com/user-attachments/assets/80e867b6-5be0-45cb-9a71-4cb6365212d7" />
+# 2. Evaluations of assemblies
+
+## QUAST
+
+QUAST produces an html report of basic statistics about the assembly, like number of contigs, N50, L50 as well as other quality metrics. It also compares it to a reference genome to asses completeness and structure of the genome.
+
+NCBI accession number for the reference genome: [GCF_009734005.1](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_009734005.1/) 
+
+<img src="https://github.com/user-attachments/assets/7fecfd19-67c2-4f4c-ad78-c0cbed7acb7b" width="300">  
+
+<img src="https://github.com/user-attachments/assets/ee510a1b-8a3b-4f94-8c55-aedbb4c080e1" width="600">
+
+From looking at the report we can see that Canu was able to produce one long contig (which is what we expect from assembling a bacterial genome) of ~2.77 and SPAdes longest contig was only ~841 kb. Canu assembly also has a larger N50 value, which means the genome is probably less fragmented and assembled into longer continuous sequences compared to the SPAdes assembly. 
+
+**7. How does your assembly compare with the reference assembly? What could have caused the differences?**
+
+Most of the bases were aligned to the reference genome in both Canu and SPAdes assemblies. Canu assembly is a lot closer to the reference genome compared to SPAdes. The first contig of Canu assembly resembles a reference genome pretty closely length-wise (~2.77 mb), while SPAdes's longest contig was only ~841kb. However looking at the similarity statistics part of the report, it shows that based on the reference, there are 0 similar correct contigs and 63 similar misassembled blocks in both Canu and SPAdes assemblies. The difference between the assemblies and the reference might be due to the fact that the reference genome of _E. faecium_ is a different strain (SRR24) than what was used in the paper that produced sequencing data (E745). Because of that, this does not necessarily make the assembly incorrect, the differences that we see might be caused by the genomic rearrangements between different strains.
+
+**8. Do you think your assembly is better/worse than the public one?**
+I think SPAdes assembly is definitely worse than the rference assembly as it is much more fragmented and was unable to produce one long bacterial chromosome. Canu assembly might be pretty good, keeping in mind that there is no reference genome of this specific strain that was used in the study. The main chromosome length was close to the expected length. However, I do not think the assembly is better. One thing to keep in mind is that bacterial genomes are circular and this genome was assembled as a linear chromosome, therefore circularization would be needed to make the assembly more accurate. Also, the difference between strains makes the direct comparison more difficult.
 
 ### BUSCO Canu
 
@@ -125,6 +164,8 @@ Canu against SPAdes
 ###Polishing Canu assembly
 
 ## QUAST
+
+
 
 <img width="452" height="413" alt="image" src="https://github.com/user-attachments/assets/27078fdb-b98f-41dd-9c88-fbe37803415c" />
 

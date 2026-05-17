@@ -209,7 +209,7 @@ Canu against SPAdes
 
 # Polishing the Canu assembly (extra analysis)
 
-##Polishing
+## Polishing
 
 After evaluating the assemblies, Canu assembly was selected for downstream analyses. The next step was polishing the chosen assembly. For that Pilon (version 1.24) was used. Pilon uses short reads to improve the assemblies by correcting bases and small indels, therefore here Illumina paired-end short reads (the same sequencing data that was used for SPAdes hybrid assmbly) were used. For Pilon to make the corrections, first the short reads need to be mapped to the assembly. mem from bwa (version 0.7.19) was used to map the reads and SAMtools (version 1.22.1) were used to sort and index the mapped reads. 
 
@@ -266,12 +266,82 @@ To asses the polishing step the same scripts of QUAST and BUSCO were ran on the 
 
 **Questions:**
 
+**1.What types of corrections were made? and 2. How many corrections of each type were made?**
 
-# Annotation of Canu assembly
+| Type | Amount | Explanation |
+|---|---|---|
+| SNP corrections | 37 | Single base substitutions (for example A to C) |
+| Insertions | 193 | Small insertions where bases were added to the genome |
+| Deletions | 37 | Small deletions where bases were removed from the genome |
+| BreakFix | 3 | Continuity breaks were resolved |
+
+**3. How did the quality of your genome change after polishing?**
+
+I would say the quality of the genome very little as all the metrics from the QUAST are pretty much the same. The longest contig, N50 and total length of assembly became a few hundred bases longer. The number of indels when comparing to the reference genome went down from 533 to 444. BUSCO score improved as one more complete BUSCO and one fewer fragmented BUSCO were found. Even though the improvement is very little, it is still an improvement.
+
+**4. Why do we typically use Illumina reads for polishing?**
+
+Illumina reads offer a way higher base-level accuracy compared to long-read sequences. Long-reads are easier to assemble and they help to produce more contiguous assemblies as well as solve regions of repeated elements, however they are more prone to sequencing errors. Because of that short-reads can help fix small mistakes (like SNPs, indels, deletions) by mapping them back to the long-reads assembly.
+
+**5. What does the polishing result tell you about the quality of your original assembly?**
+
+I think the quality of the original assembly was already high as the polishing made only a few changes in total. Some small base changes and breaks were resolved and one BUSCO was fixed but no major changes.
+
+# Annotation of the assembly
 
 ## Prokka
 
-<img width="455" height="161" alt="image" src="https://github.com/user-attachments/assets/7e0cdff5-42e4-49d6-9d31-dc46e1341e41" />
+Prokka (version 1.14.5) was used to annotate the assembled genome. This tool is designed to make structural and functional annotations for prokaryotic genomes. It finds genomic features in the assembled DNA and assigns possible functions to the potential genes and other genomic elements based on sequence similarity. 
+
+```bash
+prokka \
+$assemblycanu \
+--outdir $output --force \
+--prefix efaecium_annotate \
+--locustag EFAEC \
+--genus Enterococcus \
+--species faecium \
+--usegenus \
+--cpus 2
+```
+
+Options meanings:
+
+* **--outdir --force** output directory with an option to overwrite existing folder
+* **--prefix** prefix for the files
+* **--locustag** locus tag prefix
+* **--genus** ganeus name of the organism
+* **--species** species name of the organism
+* **--usegenus** use genus-specific BLAST database
+* **--cpus** number of cpus
+
+**Questions:**
+
+**9. What types of features are detected by the software? Would you trust the prediction of some features over others and why?**
+
+CDS (protein coding sequences), rRNAs (ribosomal RNA), tRNAs (transporter RNA), tmRNAs (transfer-messenger RNA) and misc_RNAs (other RNA). I would trust the predictions of rRNAs and tRNAs most because they are among some of the most conserved sequences as their function is very important for survival of the organism. Because of that they are easier to find and identify correctly. CDS are found based on the similarity to existing coding sequences in the database therefore they might be less reliable if the protein is poorly characterized.
+
+**10. How can you evaluate the quality of the obtained functional annotation?**
+
+There is not one clear way to evaluate the functional annotations of a genome, however a good annotation should contain a high proportion of annotated genes compared to hypothetical proteins. If annotations for a reference genome or just closely related species exists, it is possible to check if the proteins found are consistent among these different annotations.
+
+**How many features of each kind are detected in your contigs? Do you detect the same number of features as the authors? How do they differ?**
+
+| Feature type | Count |
+|---|---|
+| CDS | 3065 |
+| rRNA | 18 |
+| tRNA | 70 |
+| tmRNA | 1 |
+
+**11. How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem?**
+
+ ```bash
+grep "hypothetical protein" efaecium_annotate.tsv | wc -l
+```
+696 hypothetical proteins were found which means that Prokka was unable to assign a function to about 23% of found protein-coding sequences. This might be because the predicted genes do not have similar matches to proteins in databases. Another cause might be that the proteins are strain/species specific or are poorly characterized, novel proteins. This might be improved by using a reference fasta file containing trusted proteins that Prokka will use to first annotate with. Another way to improve this might be to use EggNOG to improve annotations.
+
+
 
 ## Eggnog
 

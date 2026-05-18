@@ -207,7 +207,7 @@ Canu against SPAdes
 
 <img src="https://github.com/user-attachments/assets/e43f2835-1197-4a15-8b2c-061b1fc3ba6c" width="400">
 
-# Polishing the Canu assembly (extra analysis)
+# 3. Polishing the Canu assembly (extra analysis)
 
 ## Polishing
 
@@ -287,7 +287,7 @@ Illumina reads offer a way higher base-level accuracy compared to long-read sequ
 
 I think the quality of the original assembly was already high as the polishing made only a few changes in total. Some small base changes and breaks were resolved and one BUSCO was fixed but no major changes.
 
-# Annotation of the assembly
+# 4. Annotation of the assembly
 
 ## Prokka
 
@@ -343,9 +343,61 @@ grep "hypothetical protein" efaecium_annotate.tsv | wc -l
 
 
 
-## Eggnog
+## EggNOG
 
-# Synteny
+EggNOG (version 2.1.13) was run to improve the functional annotations of Prokka. It uses the EggNOG database and adds annotations based on orthologous groups and phylogenetic relationships. Since there were a lot of hypothetical unannotated proteins left after Prokka annotation, EggNOG might deccrease that number. It provides gene names and descriptions for the proteins as well as GO terms, COG categories and KEGG pathways.
+
+Diamond database was used for the sequence similarity search. It computes the alignments faster compared to BLAST and still maintains high sensitivity. 
+
+```bash
+emapper.py \
+-i $annotatedcanu \
+-o efaecium_eggnog \
+--data_dir $database_dir \
+--output_dir $output \
+--cpu 2 
+```
+
+Options meanings:
+
+* **-i** input file
+* **-o** prefix for the output files
+* **--data_dir** directory for the Diamond database
+* **--output_dir** output directory
+* **--cpus** number of cpus
+
+After the EggNOG annotation, 330 genes were still left unannotated, however this still means that 367 more genes now have functional annotations.
+
+# 5. Synteny comparison with a closely related genome
+
+Synteny is done to compare genomes and their conserved genetic order between chromosomes.
+
+Synteny was compared to the previously mentioned reference genome. The strains are different of these two organisms. The study used the E745 strain and the reference strain is SRR24.
+
+To compare the genomes, blastn form the BLAST (version 2.17.0) module was used.
+
+```bash
+makeblastdb -in $assemblycanu -dbtype nucl
+makeblastdb -in $close_reference -dbtype nucl
+
+blastn -outfmt 6 \
+-db $close_reference \
+-query $assemblycanu \
+-out $output/blast_results.tab
+```
+
+Options meanings:
+
+* **-in** input file
+* **-dbtype** type of the database to be created
+* **-db** reference database
+* **-query** search database
+* **-out** output file
+
+Synteny visualization was done using ARTEMIS software ACT tool locally.
+
+<img src="https://github.com/user-attachments/assets/92e3befc-41ee-4bc8-a0d9-e7893fd1bfa8" width="700">
+ 
 
 # Differential expression analysis
 

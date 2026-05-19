@@ -372,9 +372,9 @@ After the EggNOG annotation, 330 genes were still left unannotated, however this
 
 Synteny is done to compare genomes and their conserved genetic order between chromosomes.
 
-Synteny was compared to the previously mentioned reference genome. The strains are different of these two organisms. The study used the E745 strain and the reference strain is SRR24.
+Synteny was compared to the previously mentioned reference genome. The strains of these two organisms are different. The study used the E745 strain while the reference genome belonged to SRR24 strain.
 
-To compare the genomes, blastn form the BLAST (version 2.17.0) module was used.
+To compare the genomes, blastn form the BLAST (version 2.17.0) package was used.
 
 ```bash
 makeblastdb -in $assemblycanu -dbtype nucl
@@ -388,16 +388,37 @@ blastn -outfmt 6 \
 
 Options meanings:
 
-* **-in** input file
-* **-dbtype** type of the database to be created
-* **-db** reference database
+* **-in** input FASTA file
+* **-dbtype** type of BLAST database to be created
+* **-db** reference database used for the search
 * **-query** search database
 * **-out** output file
 
-Synteny visualization was done using ARTEMIS software ACT tool locally.
+Synteny visualization was done using ARTEMIS software's ACT tool locally. This helps to visually evaluate and identify conserved regions and structural rearrangements. Conserved synteny may relate to similarity in genome organization and relatedness between two organisms.
 
 <img src="https://github.com/user-attachments/assets/92e3befc-41ee-4bc8-a0d9-e7893fd1bfa8" width="700">
  
+Explanations of the visualization:
+* The numbers represent coordinates and positions in the genome
+* Lines connect homologous regions between the genomes
+* Blocks represent syntenic regions
+* Criss-crossing lines represent inversions/translocations
+* Red color represents homologous sequences that are aligned in the same direction
+* Blue color represents homologous sequences that are aligned in opposite directions
+
+Since it was too noisy to interpret the visualization, blast results were filtered by identity and alignment length (3rd and 4th columns of results file, respectively). It was filtered so that only hits with an identity of more than 99% and length of more than 5000 bases would be kept.
+
+Command line used for the filtering of results:
+
+```bash
+awk '$3 > 99 && $4 > 5000' blast_results.tab > blast_filtered.tab
+```
+
+Visualization after filtering:
+
+<img src="https://github.com/user-attachments/assets/7b9068fb-b67b-4afb-afd4-cc369da55ac4" width="700">
+
+From the visualization we can see that some parts between the genomes are conserved. We can see 3 main red blocks where synteny is strong as the regions are not inverted and also two blue blocks which indicate inverted homolgous regions. Based on both plots we can see that the genetic content of the two organisms are highly similar and the synteny is quite conserved.
 
 # Differential expression analysis
 

@@ -16,7 +16,7 @@ useGrid=false \
 -pacbio $rawdata
 ```
 
-Options meanings:
+Option meanings:
 * **-p** prefix for the output files
 * **-d** output directory 
 * **genomeSize** approximate size of the genome (3m choice was based on the paper where the assembly size was 2.77 mb)
@@ -86,7 +86,7 @@ spades.py \
 --nanopore $rawdata_nan \
 -o $output
 ```
-Options meanings:
+Option meanings:
 * **-t** number of cores that can be used
 * **-1** forward Illumina reads 
 * **-2** reverse Illumina reads
@@ -138,7 +138,7 @@ $assemblyspades \
 -o $output
 ```
 
-Options meanings:
+Option meanings:
 * **--labels** names for different assemblies that will be shown in the report (in order of inputs)
 * **-r** input of reference genome 
 * **--threads** number of cores
@@ -148,7 +148,7 @@ Options meanings:
 
 <img src="https://github.com/user-attachments/assets/ee510a1b-8a3b-4f94-8c55-aedbb4c080e1" width="600">
 
-From looking at the report we can see that Canu was able to produce one long contig (which is what we expect from assembling a bacterial genome) of ~2.77 and SPAdes longest contig was only ~841 kb. Canu assembly also has a larger N50 value, which means the genome is probably less fragmented and assembled into longer continuous sequences compared to the SPAdes assembly. 
+From looking at the report we can see that Canu was able to produce one long contig (which is what we expect from assembling a bacterial genome) of ~2.77 mb and SPAdes longest contig was only ~841 kb. Canu assembly also has a larger N50 value, which means the genome is probably less fragmented and assembled into longer continuous sequences compared to the SPAdes assembly. 
 
 **7. How does your assembly compare with the reference assembly? What could have caused the differences?**
 
@@ -173,7 +173,7 @@ busco \
 --out_path $output
 ```
 
-Options meanings:
+Option meanings:
 * **-i** input of the assembly
 * **-c** number of cores
 * **-m** assesment mode
@@ -327,12 +327,14 @@ There is not one clear way to evaluate the functional annotations of a genome, h
 
 **11. How many features of each kind are detected in your contigs? Do you detect the same number of features as the authors? How do they differ?**
 
-| Feature type | Count |
-|---|---|
-| CDS | 3065 |
-| rRNA | 18 |
-| tRNA | 70 |
-| tmRNA | 1 |
+| Feature type | Count (this analysis) | Count (paper)
+|---|---|---|
+| CDS | 3065 | 3093 | 
+| rRNA | 18 | 18 |
+| tRNA | 70 | 70 |
+| tmRNA | 1 | 1 |
+
+This analysis detected the same amount of rRNAs, tRNAs and tmRNAs and the CDS count differed only by 28. This difference could have been caused by differences in annotation parameters or databases used, also a different version of Prokka was used for annotations here than in the paper.
 
 **11. How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem?**
 
@@ -345,9 +347,9 @@ grep "hypothetical protein" efaecium_annotate.tsv | wc -l
 
 ## EggNOG
 
-EggNOG (version 2.1.13) was run to improve the functional annotations of Prokka. It uses the EggNOG database and adds annotations based on orthologous groups and phylogenetic relationships. Since there were a lot of hypothetical unannotated proteins left after Prokka annotation, EggNOG might deccrease that number. It provides gene names and descriptions for the proteins as well as GO terms, COG categories and KEGG pathways.
+EggNOG (version 2.1.13) was run to improve the functional annotations of Prokka and try to minimize the number of CDS that were classified as hypothetical proteins. The program uses the EggNOG database and adds annotations based on orthologous groups and phylogenetic relationships. Since there were a lot of hypothetical unannotated proteins left after Prokka annotation, EggNOG might decrease that number. It provides gene names and descriptions for the proteins as well as GO terms, COG categories and KEGG pathway information.
 
-Diamond database was used for the sequence similarity search. It computes the alignments faster compared to BLAST and still maintains high sensitivity. 
+DIAMOND was used for the sequence similarity search. It computes the alignments faster compared to BLAST and still maintains high sensitivity. 
 
 ```bash
 emapper.py \
@@ -358,7 +360,7 @@ emapper.py \
 --cpu 2 
 ```
 
-Options meanings:
+Option meanings:
 
 * **-i** input file
 * **-o** prefix for the output files
@@ -366,11 +368,11 @@ Options meanings:
 * **--output_dir** output directory
 * **--cpus** number of cpus
 
-After the EggNOG annotation, 330 genes were still left unannotated, however this still means that 367 more genes now have functional annotations.
+After the EggNOG annotation, 330 genes were still left unannotated, however this still means that 367 more genes now have functional annotations. This indicates that EggNOG was able to improve the functional annotations and now only about 11% of proteins are left without functional annotations.
 
 # 5. Synteny comparison with a closely related genome
 
-Synteny is done to compare genomes and their conserved genetic order between chromosomes.
+Synteny was performed to compare genomes and their conserved gene order.
 
 Synteny was compared to the previously mentioned reference genome. The strains of these two organisms are different. The study used the E745 strain while the reference genome belonged to SRR24 strain.
 
@@ -386,7 +388,7 @@ blastn -outfmt 6 \
 -out $output/blast_results.tab
 ```
 
-Options meanings:
+Option meanings:
 
 * **-in** input FASTA file
 * **-dbtype** type of BLAST database to be created

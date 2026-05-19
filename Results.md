@@ -325,7 +325,7 @@ CDS (protein coding sequences), rRNAs (ribosomal RNA), tRNAs (transporter RNA), 
 
 There is not one clear way to evaluate the functional annotations of a genome, however a good annotation should contain a high proportion of annotated genes compared to hypothetical proteins. If annotations for a reference genome or just closely related species exists, it is possible to check if the proteins found are consistent among these different annotations.
 
-**How many features of each kind are detected in your contigs? Do you detect the same number of features as the authors? How do they differ?**
+**11. How many features of each kind are detected in your contigs? Do you detect the same number of features as the authors? How do they differ?**
 
 | Feature type | Count |
 |---|---|

@@ -336,7 +336,7 @@ There is not one clear way to evaluate the functional annotations of a genome, h
 
 This analysis detected the same amount of rRNAs, tRNAs and tmRNAs and the CDS count differed only by 28. This difference could have been caused by differences in annotation parameters or databases used, also a different version of Prokka was used for annotations here than in the paper.
 
-**11. How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem?**
+**12. How many genes are annotated as ‘hypothetical protein’? Why is that so? How would you tackle that problem?**
 
  ```bash
 grep "hypothetical protein" efaecium_annotate.tsv | wc -l
@@ -422,53 +422,74 @@ Visualization after filtering:
 
 From the visualization we can see that some parts between the genomes are conserved. We can see 3 main red blocks where synteny is strong as the regions are not inverted and also two blue blocks which indicate inverted homolgous regions. Based on both plots we can see that the genetic content of the two organisms are highly similar and the synteny is quite conserved.
 
-# Differential expression analysis
+# 6. Differential expression analysis
 
 ## Pre-processing RNA-seq data
 
-### RAW sequences QC
+RNA-seq data consisted of short paired-end Illumina reads with 3 biological replicates for both conditions: rich medium (BHI) and human serum. BHI is used as a control condition. After sequencing, adapters are still untrimmed from the reads, it contains very small sequences and also the ends of the reads are of poorer quality. Because of that pre-processing is required.
 
-BH:
+To pre-process the reads, firstly FastQC (version 0.12.1) was used to asses the quality of raw Illumina reads. After that, trimming was done using Trimmomatic (version 0.39) to remove adapter sequences, low-quality bases and reads that are too short to improve overall read quality. After the trimming, FastQC was run again to see if the reads quality improved.
 
-forward
+FastQC:
 
-<img width="1060" height="753" alt="image" src="https://github.com/user-attachments/assets/d67631ce-6400-40fc-8367-7f75fd539d18" />
+```bash
+fastqc --threads 2 $file -o $outputBH
+```
 
-reverse
+Option meanings:
 
-<img width="1037" height="743" alt="image" src="https://github.com/user-attachments/assets/3cd8c040-5fa5-4675-a287-b37b7700c369" />
+* **-o** output directory
+* **--threads** number of cores
 
-serum:
 
-forward
+Trimmomatic:
 
-<img width="1048" height="746" alt="image" src="https://github.com/user-attachments/assets/df9fac03-ee53-4838-9ed2-45780d5b618e" />
+```bash
+trimmomatic PE -threads 2 -phred33 \
+$R1_local \
+$R2_local \
+${name}_1_paired.fastq.gz \
+${name}_1_unpaired.fastq.gz \
+${name}_2_paired.fastq.gz \
+${name}_2_unpaired.fastq.gz \
+ILLUMINACLIP:/sw/arch/eb/software/Trimmomatic/0.39-Java-17/adapters/TruSeq3-PE.fa:2:30:10 \
+LEADING:3 TRAILING:3 \
+SLIDINGWINDOW:4:15 MINLEN:36
+```
 
-reverse
+Option meanings:
 
-<img width="1053" height="738" alt="image" src="https://github.com/user-attachments/assets/2ed7ddc0-3800-44ae-b90a-2ef3cae8ec80" />
+* **PE** paired-end input
+* **-threads** number of cores
+* **-phread33** quality score encoding type
+* **ILLUMINACLIP* Illumina adapter sequences
+* **LEADING** cut off bases from the beginning if the quality is below threshold
+* **TRAILING** cut off bases from the end if the quality is below threshold
+* **SLIDINGWINDOW* starts at the 5' end and then clips the reads once the average quality in the sliding window drops below threshold
+* **MINLEN** remove the read if it is below specified length
 
-### After trimming
+FastQC generates report files that include information about qulaity, GC content, overrepresented sequences, GC content, length distribution, sequence duplication levels and more.
 
-BH:
+**Results of sample ERR1797972 (BHI) and ERR1797969 (human serum) before and after trimming:**
 
-forward
+Per base quality contetn graphs:
 
-<img width="1050" height="742" alt="image" src="https://github.com/user-attachments/assets/b1a8a1f5-5f1f-45f3-ad2d-e124afd310d2" />
+| Read type | BHI (before) | BHI (after) | Human serum (before) | Human serum (after) |
+|---|---|---|---|---|
+| Forward | <img src="https://github.com/user-attachments/assets/335020ee-7e9f-475f-8aff-939d2bd24984" width="1200"> | <img src="https://github.com/user-attachments/assets/b665b909-b02d-4324-9b4c-283215765a95" width="1200"> | <img src="https://github.com/user-attachments/assets/f0a5f2f4-64de-447f-b775-2cab1e4cf8c6" width="1200"> | <img src="https://github.com/user-attachments/assets/8839100d-c324-4f99-9f38-1391ca3864d7"> |
+| Reverse | <img src="https://github.com/user-attachments/assets/bc7d92b3-82d2-49f4-b1e4-b5d32d573951" width="1200"> | <img src="https://github.com/user-attachments/assets/948d47a6-e239-4030-9c5d-050f74e81801" width="1200"> | <img src="https://github.com/user-attachments/assets/b8ecb65d-b95e-4d61-b6b5-def33d09231d" width="1200"> | <img src="https://github.com/user-attachments/assets/c47a707e-08a0-4526-abdf-a7105e21fd50" width="1200"> |
 
-reverse
+Adapter content graphs:
 
-<img width="1065" height="723" alt="image" src="https://github.com/user-attachments/assets/41e1729a-79c4-4048-87c1-34adf9954002" />
+| Read type | BHI (before) | BHI (after) | Human serum (before) | Human serum (after) |
+|---|---|---|---|---|
+| Forward | <img src="https://github.com/user-attachments/assets/54a4e224-8036-4049-ac44-1599e62739f1" width="1200"> | <img src="https://github.com/user-attachments/assets/f53131c0-4a12-4b2c-a91d-cb218f500901" width="1200"> | <img src="https://github.com/user-attachments/assets/12af0c37-f77d-4020-8ee5-98b490af5d64" width="1200"> | <img src="https://github.com/user-attachments/assets/ca5b810d-4773-4df0-869a-8e40d3a1c5d5" width="1200"> |
+| Reverse | <img src="https://github.com/user-attachments/assets/092c36be-89cf-432b-afb6-9bbd504aef82" width="1200"> | <img src="https://github.com/user-attachments/assets/bcb3cc86-145c-4933-88c3-dbabbd60f186" width="1200"> | <img src="https://github.com/user-attachments/assets/1138ede5-f081-4125-8607-ba92594323e5" width="1200"> | <img src="https://github.com/user-attachments/assets/0b84b10f-78ff-455c-8806-3b0532d09b37" width="1200"> |
 
-serum:
+Looking at the reports it is visible that the quality of reads was generally good to begin with and the main issue was the untrimmed adapters. The reports also flag sequence duplication levels and overrepresented sequences, however that is expected in RNA-seq data as here we capture the transcripts and it might lead to higher duplication levels because of highly expressed genes. After the trimming it is visible that the adapters were removed and overall base sequence quality improved, therefore the data is ready to be used for further analysis.
 
-forward
+Questions:
 
-<img width="1065" height="735" alt="image" src="https://github.com/user-attachments/assets/446e9719-59d6-4e48-8efd-6697af717edd" />
-
-reverse
-
-<img width="1042" height="736" alt="image" src="https://github.com/user-attachments/assets/c3371de7-9f30-4889-ad03-abc786bd7850" />
 
 ## Post mapping QC
 

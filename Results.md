@@ -498,9 +498,20 @@ FastQC “fails” in the raw data were observed for per tile sequence quality, 
 
 **15. How many reads have been discarded after trimming?**
 
+| Sample ID | Condition | Dropped read pairs (%) |
+|---|---|---|
+| ERR1797972 | BHI | 5.01% |
+| ERR1797973 | BHI | 3.85% |
+| ERR1797974 | BHI | 4.65% |
+| ERR1797969 | Human serum | 4.13% |
+| ERR1797970 | Human serum | 4.55% |
+| ERR1797971 | Human serum | 5.60% |
+
+Only a small fraction of reads (4-6%) were dropped from each sample. This agrees with the raw data QC results as it was shown that most of the reads are good quality. Most of the reads were retained after the trimming as either paired or unpaired reads.
+
 **16. How can this affect your future analyses and results?**
 
-After discarding reads, less sequences are left. This means that the coverage is lower and some lowly expressed genes might get lost, however that is the trade-off for higher quality data. After removing reads mapping accuracy should increase and also low quality reads can affect gene expression estimates. 
+After discarding reads, less sequences are left. This means that the coverage is lower and some lowly expressed genes might get lost, however that is the trade-off for higher quality data. After removing reads mapping accuracy should increase and also low quality reads can affect gene expression estimates. Since only very low percentage of reads were dropped, the results should not be affected. However, ~40% of reads that were retained were left unpaired and this could possibly make it harder to map the reads.
 
 **17. How is the quality of your data after trimming?**
 
@@ -529,6 +540,7 @@ samtools index -@ 2 $output_bh/${name}_sorted.bam
 ```
 
 Option meanings:
+
 * **-t** number of cores
 * **-@** number of cores
 * **-o** output file
@@ -541,8 +553,8 @@ qualimap bamqc \
 -bam $file \
 -outdir $output_bh/${name}_qualimap
 ```
-
 Option meanings:
+
 * **-bam** bam input file
 * **-outdir** output directory
 
@@ -592,27 +604,75 @@ The differences between replicates are small. The mapping rates and coverage sta
 
 ## Count analysis
 
+Gene expression counts analysis was done using HTseq (version 2.1.2). Counts are needed to measure gene expression levels by counting how many reads map to each gene in the genome. Genes who have higher counts are usually more highly expressed than those with low counts. This is needed for later differential gene expression analyses.
 
+```bash
+htseq-count \
+--format bam \
+$sorted_bh $sorted_serum \
+$annotation \
+-r pos \
+-s no \
+-t CDS \
+-i ID \
+> $output/counts_output.txt
+```
 
-plotMA
+Option meanings:
 
-<img width="976" height="582" alt="image" src="https://github.com/user-attachments/assets/0f7374e8-ba83-4497-afd5-1008dbe1ef6a" />
+* **-r** input file sorting
+* **-s** i the data strand-specific or no
+* **-t** which feature to count in the annotations file
+* **-i** how to identify the features
 
-volcano plot
+Output file contains columns with counts for each sample and condition. This file is then used in Deseq2.
 
-<img width="972" height="742" alt="image" src="https://github.com/user-attachments/assets/619c515d-d52a-4088-adeb-07920ca77d71" />
+Question:
 
-top 20 differentially expressed genes across all samples
+**22. What is the distribution of the counts per gene (plot a histogram of read counts per gene)? Are most genes expressed? How many counts would indicate that a gene is expressed?**
 
-<img width="687" height="597" alt="image" src="https://github.com/user-attachments/assets/723905a7-2f23-475f-ad7a-1cdc4e17ac6e" />
+<img src="https://github.com/user-attachments/assets/d1928d9f-17c0-4e12-8c43-797f24a9deec" width="500">
 
-All significant differentially expressed genes
+For the histogram the counts were normalized using log as raw counts were very skewed. +0.1 was done to avoid getting a log(0). A bin at -1 can be seen, this bin represents genes with counts equal to 0 as log(0.1) = -1. Based on the histogram it can be seen that most of the genes are expressed and the expression is also a little skewed towards highly expressed genes. With each log the expression is about 10x higher than the log before.  
+2957 out of 3065 genes were expressed in total between both conditions.
 
-<img width="1166" height="825" alt="image" src="https://github.com/user-attachments/assets/5d65141b-2cbb-4cc0-95ed-b61dcb6c1939" />
+##DESeq2
 
-top 10 most upregulated and top 10 most downregulated genes
+To analyze differentially expressed genes between BHI and human serum, an R script was created using the DESeq2 package. The full R script can be found in the code folder. The goal of this analysis was to identify the genes that are significantly differentially expressed between the two conditions and also evaluate the biological meaning of those genes.
 
-<img width="1141" height="780" alt="image" src="https://github.com/user-attachments/assets/7bec92f8-9265-460d-827d-d379adc423e6" />
+Firstly, the genes were filtered by their counts and only those with more than 10 counts were kept to reduce noise. 
+
+plotMA function generates an MA plot where genes with no significant change in the gene expression cluster around 0 and the differentially expressed, upregulated or downregulated, genes in human serum will be plotted above/belove 0. The colored dots represent significant differentially expressed genes.
+
+<img src="https://github.com/user-attachments/assets/0f7374e8-ba83-4497-afd5-1008dbe1ef6a" width="500">
+
+From this plot we can see that a lot of genes are differentially expressed in human serum.
+
+Volcano plot was also made to better visualize the genes with both high fold changes and significance.
+
+<img src="https://github.com/user-attachments/assets/619c515d-d52a-4088-adeb-07920ca77d71" width="500">
+
+It can be seen that most of the genes experienced about a 3-4 log change in expression but there are also genes whose expression changed nearly up to 9 folds.
+
+After filtering the genes by significance (padj > 0.001) and fold change (log2 > 1 / log2 < -1), the heatmaps were made to see how the genes cluster together. Prokka and EggNOG annotations were added to identify the genes from their IDs, EggNOG gene names were used as EggNOG provided a fuller annotation list.
+
+All significant differentially expressed genes:
+
+<img src="https://github.com/user-attachments/assets/5d65141b-2cbb-4cc0-95ed-b61dcb6c1939" width="600">
+
+Each row represents a significant diferentially expressed gene and each column represents samples that are grouped by condition. We can see clear clustering in the heatmap where genes that are upregulated in serum are downregulated in BHI and the other way around.
+
+top 10 most upregulated and top 10 most downregulated genes:
+
+<img src="https://github.com/user-attachments/assets/7bec92f8-9265-460d-827d-d379adc423e6" width="600">
+
+After looking at only the most highly upregulated and downregulated genes, the same clustering pattern is visible as in the previous heatmap with all significant genes. The genes that are most highly expressed in BHI are involved in fatty acid biosynthesis, carbon metabolism and sugar uptake. The genes are important for growth and membrane synthesis as well as nutrient metabolism. The most highly expressed genes in human serum are all associated with purine biosynthesis. All of these genes belong to the same _pur_ operon that is responsible for converting phosphoribosyl pyrophosphate into inosine monophosphate which is the precursor of guanine and adenine.
+
+Questions:
+
+**23. If your expression results differ from those in the published article, why could it be?**
+
+The paper found _pur_, _man_, _ptsL_, _pyr_, _algB_ genes to be among most highly expressed genes. After checking the expression levels in this analysis, _ptsL_ gene was not found as maybe it was left unannotated, however there were a lot of genes associated with the PTS system. The same with the _algB_ gene, it was not found however a _algC_ gene was found with a similar log fold change as reported in the paper.
 
 ## COG categories for significant genes
 

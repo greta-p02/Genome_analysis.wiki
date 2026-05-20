@@ -672,11 +672,37 @@ Questions:
 
 **23. If your expression results differ from those in the published article, why could it be?**
 
-The paper found _pur_, _man_, _ptsL_, _pyr_, _algB_ genes to be among most highly expressed genes. After checking the expression levels in this analysis, _ptsL_ gene was not found as maybe it was left unannotated, however there were a lot of genes associated with the PTS system. The same with the _algB_ gene, it was not found however a _algC_ gene was found with a similar log fold change as reported in the paper.
+The paper found _pur_, _man_, _ptsL_, _pyr_, _algB_ genes to be among most highly expressed genes. After checking the expression levels in this analysis, _ptsL_ gene was not found as due to possible differences in gene annotations as there were a lot of genes associated with the PTS system found. _algB_ gene was not found either, however a _algC_ gene was found with a similar log fold change as reported in the paper. The small differences could be due to the difference in gene annotations which was confirmed earlier.
+
+**24. How do the different samples and replicates cluster together?**
+
+The different replicates between same conditions cluster together and samples from different conditions cluster separately. A clear clustering pattern can be seen.
+
+**25. How did you sort your differential expression results? Why?**
+
+The sorting was based on the thresholds that were stated in the paper. Genes were selected if they had an adjusted p-value (padj) below 0.001 and an absolute log2 fold change greater than 1.
+
+```R
+res_annot_sig <- subset(res_annot,
+                 padj < 0.001 &
+                 abs(log2FoldChange) > 1)
+```
+
+This filtering of results ensures that only significant results with meaningful expression changes (either upregulation or downregulation) are kept. The results were then sorted by log2 fold change from highest to lowest value to prioritize most highly expressed genes.
+
+**26. Do you need a normalization step? What would you normalize against? Does DESeq do it?**
+
+Normalization is needed for gene expression analysis and DESeq2 does it internally as the input is the raw counts so manual normalization is not needed. This step is important because the sequencing depth and sample size might differ between different samples and then DE might become biased. To normalize the counts DESeq2 uses median of ratios method and they account for sequencing depth and RNA composition between samples.
+
+**27. What would you do to increase the statistical power of your expression analysis?**
+
+The best way to increase the statistical power would be to get more biological replicates as it would help to better understand biological variations between conditions and samples, distinguish outliers between the replicates to be sure that they are or are not specific to that particular sample.
 
 ## COG categories for significant genes
 
-<img width="1528" height="702" alt="image" src="https://github.com/user-attachments/assets/dc8debc4-109c-4555-90d8-714044e81dfd" />
+COG (Cluster Of Orthologous Groups) categories assign a functional class for each protein based on their predicted biological function. They help to broadly classify proteins into categories which helps to compare functional differences between both conditions and see what processes are most prominent.
+
+<img src="https://github.com/user-attachments/assets/dc8debc4-109c-4555-90d8-714044e81dfd" width="800">
 
 |Letter|COGCategory|
 |------|-----------|
@@ -699,3 +725,5 @@ The paper found _pur_, _man_, _ptsL_, _pyr_, _algB_ genes to be among most highl
 |U|Intracellular trafficking, secretion, and vesicular transport|
 |V|Defense mechanisms|
 |-|Unannotated|
+
+Most of the upregulated genes belong to 'carbohydrate transport and metabolism', 'replication, recombination and repair', 'inorganic ion transport and metabolism' and 'nucleotide transfer and metabolism' categories. Most downregulated categories are 'translation, ribosomal structure and biogenesis', 'lipid transport and metabolism', 'transcription' and 'cell wall/membrane/envelope biogenesis'. This could mean that _E. faecium_ in human serum stops prioritizing protein synthesis and growth, cell division while starting to express more genes that could help the organism adapt to the nutrient depleted environment. Higher levels of genes involved in replication and repair suggest that the organism tries to maintain its genomic integrity and cope with stress induced by human serum. 

@@ -181,31 +181,17 @@ Option meanings:
 * **-o** prefix for folders and files
 * **--out_path** output directory
 
-### Canu
+**Canu**
 
 <img src="https://github.com/user-attachments/assets/a7df04a9-ff11-4894-86fb-a4f21f0ddd20" width="400">
 
 The results show that nearly all expected BUSCOS were found and almost all of them are single copy, which is good for a bacterial genome. 4 of them were duplicated and 2 were fragmented. This suggests a good overall completeness of assembly.
 
-### SPAdes
+**SPAdes**
 
 <img src="https://github.com/user-attachments/assets/a619c82b-fa46-4599-bd9a-d77568ba84d6" width="400">
 
 Similar to the results of Canu assembly, SPAdes also demonstrate nearly all BUSCOS to be found, it even contains one more complete BUSCO than the Canu assembly and one fewer fragmented BUSCO.
-
-### MUMmer
-
-Canu against ref
-
-<img src="https://github.com/user-attachments/assets/602f5eb2-7ee7-4795-8efa-b4083e2d153e" width="400">
-
-SPAdes against ref
-
-<img src="https://github.com/user-attachments/assets/09894e0b-8d96-4492-9b7c-f8b8f8356a87" width="400">
-
-Canu against SPAdes
-
-<img src="https://github.com/user-attachments/assets/e43f2835-1197-4a15-8b2c-061b1fc3ba6c" width="400">
 
 # 3. Polishing the Canu assembly (extra analysis)
 
@@ -305,7 +291,7 @@ $assemblycanu \
 --cpus 2
 ```
 
-Options meanings:
+Option meanings:
 
 * **--outdir --force** output directory with an option to overwrite existing folder
 * **--prefix** prefix for the files
@@ -636,7 +622,7 @@ Question:
 For the histogram the counts were normalized using log as raw counts were very skewed. +0.1 was done to avoid getting a log(0). A bin at -1 can be seen, this bin represents genes with counts equal to 0 as log(0.1) = -1. Based on the histogram it can be seen that most of the genes are expressed and the expression is also a little skewed towards highly expressed genes. With each log the expression is about 10x higher than the log before.  
 2957 out of 3065 genes were expressed in total between both conditions.
 
-##DESeq2
+## DESeq2
 
 To analyze differentially expressed genes between BHI and human serum, an R script was created using the DESeq2 package. The full R script can be found in the code folder. The goal of this analysis was to identify the genes that are significantly differentially expressed between the two conditions and also evaluate the biological meaning of those genes.
 

@@ -75,8 +75,7 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 | Processing of mapping | SAMtools | .sam | .bam | ~30 min (?) | 04-28 |
 | Reads counting | HTSeq | .gff, .bam | .readcount.txt | ~2–7 h | 05-05 |
 | Differential expression | DESeq2 | .readcount.txt | .png | - | 05-09 |
-| Antibiotic resistance evaluation | ? | ? | ? | ? | 05-13 (extra) |
-| Essential gene analysis | ? | ? | ? | ? | 05-18 (extra) |
+
 
 # Project organization
 

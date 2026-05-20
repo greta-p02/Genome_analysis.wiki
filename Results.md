@@ -224,7 +224,7 @@ $assemblycanu $illumina1 $illumina2 -t 2 | samtools sort -@ 2 -o $output/canu_so
 samtools index -@ 2 $output/canu_sorted.bam
 ```
 
-Options meanings:
+Option meanings:
 * **-t** number of cores
 * **-@** number of cores
 * **-o** output file
@@ -242,7 +242,7 @@ pilon \
 --threads 2
 ```
 
-Options meanings:
+Option meanings:
 * **--genome** genome assembly
 * **--frags** mapped and indexed Illumina reads
 * **--output** prefix for outputs
@@ -462,7 +462,7 @@ Option meanings:
 * **PE** paired-end input
 * **-threads** number of cores
 * **-phread33** quality score encoding type
-* **ILLUMINACLIP* Illumina adapter sequences
+* **ILLUMINACLIP** Illumina adapter sequences
 * **LEADING** cut off bases from the beginning if the quality is below threshold
 * **TRAILING** cut off bases from the end if the quality is below threshold
 * **SLIDINGWINDOW* starts at the 5' end and then clips the reads once the average quality in the sliding window drops below threshold
@@ -486,24 +486,113 @@ Adapter content graphs:
 | Forward | <img src="https://github.com/user-attachments/assets/54a4e224-8036-4049-ac44-1599e62739f1" width="1200"> | <img src="https://github.com/user-attachments/assets/f53131c0-4a12-4b2c-a91d-cb218f500901" width="1200"> | <img src="https://github.com/user-attachments/assets/12af0c37-f77d-4020-8ee5-98b490af5d64" width="1200"> | <img src="https://github.com/user-attachments/assets/ca5b810d-4773-4df0-869a-8e40d3a1c5d5" width="1200"> |
 | Reverse | <img src="https://github.com/user-attachments/assets/092c36be-89cf-432b-afb6-9bbd504aef82" width="1200"> | <img src="https://github.com/user-attachments/assets/bcb3cc86-145c-4933-88c3-dbabbd60f186" width="1200"> | <img src="https://github.com/user-attachments/assets/1138ede5-f081-4125-8607-ba92594323e5" width="1200"> | <img src="https://github.com/user-attachments/assets/0b84b10f-78ff-455c-8806-3b0532d09b37" width="1200"> |
 
-Looking at the reports it is visible that the quality of reads was generally good to begin with and the main issue was the untrimmed adapters. The reports also flag sequence duplication levels and overrepresented sequences, however that is expected in RNA-seq data as here we capture the transcripts and it might lead to higher duplication levels because of highly expressed genes. After the trimming it is visible that the adapters were removed and overall base sequence quality improved, therefore the data is ready to be used for further analysis.
+Questions:
+
+**13. How is the quality of your data?**
+
+Looking at the reports it is visible that the quality of reads was generally good to begin with and the main issue was the untrimmed adapters. The reports also flag sequence duplication levels and overrepresented sequences, however that is expected in RNA-seq data as here we capture the transcripts and it might lead to higher duplication levels because of highly expressed genes.
+
+**14. What can generate the “fails” in FastQC that you observe in your data? Can these cause any problems during subsequent analyses?**
+
+FastQC “fails” in the raw data were observed for per tile sequence quality, per base sequence content, sequence duplication levels, overrepresented sequences, adapter content, and per sequence GC content. I talked about overrepresented sequences and sequence duplication levels in the previous question, and they should not be a problem for further analyses as they are expected for this type of data. Adapter content means that the adapters are left after the sequencing and should be removed because they could impact mapping quality and cause bias for read counts later on. GC content in RNA-seq might be flagged because these are transcripts and not a whole genome, so highly expressed transcripts might skew the overall GC content percentage. Per base sequence content could be caused by the cDNA synthesis step and should also not be a problem as the biggest difference is seen at the beginning of the reads. 
+
+**15. How many reads have been discarded after trimming?**
+
+**16. How can this affect your future analyses and results?**
+
+After discarding reads, less sequences are left. This means that the coverage is lower and some lowly expressed genes might get lost, however that is the trade-off for higher quality data. After removing reads mapping accuracy should increase and also low quality reads can affect gene expression estimates. 
+
+**17. How is the quality of your data after trimming?**
+
+After the trimming it is visible that the adapters were removed and overall base sequence quality improved, therefore the data is ready to be used for further analysis.
+
+**18. What quality threshold did you choose for the leading/trailing/slidingwindow parameters, and why?**
+
+```bash
+LEADING:3 TRAILING:3 \
+SLIDINGWINDOW:4:15 MINLEN:36
+```
+
+Leading and trailing were set to 3 which means that bases below the quality threshold of 3 were removed from the beginning and end of the sequence. A threshold of 3 is supposed to represent low quality therefore not too much would be trimmed as the FastQC reports did not show that the data is poor. Because of that only very low quality bases (very probable that sequencing errors would happen there) were removed to preserve as much data as possible.  
+Sliding window was set to 4 bases and the quality threshold was ser to 15. For each window of 4 bases an average quality was calculated and if it dropped below 15, the read was cut at that position and everything until the end of the read was removed. A short window of bases was chosen so that it would be more sensitive for ends of the reads and also a wider window could 'hide' errors because of the average score.  
+Minlen discarded all the sequences that were shorter than 36 bases as very short reads are hard to map later on.
+
+## Mapping the reads to the genome
+
+After preparing the reads for further analysis, they were mapped to the assembled genome. mem from bwa (version 0.7.19) was used to map the reads and SAMtools (version 1.22.1) were used to sort and index the mapped reads. Mapping is needed to assign the reads to their genomic regions which will later be used by gene counting software.
+
+```bash
+bwa mem -t 2 \
+$assemblycanu $R1 $R2 | samtools sort -@ 2 -o $output_bh/${name}_sorted.bam
+
+samtools index -@ 2 $output_bh/${name}_sorted.bam
+```
+
+Option meanings:
+* **-t** number of cores
+* **-@** number of cores
+* **-o** output file
+
+
+To asses the quality of mapping, Qualimap (version 2.3) was used. 
+
+```bash
+qualimap bamqc \
+-bam $file \
+-outdir $output_bh/${name}_qualimap
+```
+
+Option meanings:
+* **-bam** bam input file
+* **-outdir** output directory
+
+Report for mapping of BHI sequences (ERR1797972 sample):
+
+<img src="https://github.com/user-attachments/assets/bd2a55f5-2b0d-4409-85ea-1602d1e7fefe" width="500">
+
+Report for mapping of human serum sequences (:
+
+<img src="https://github.com/user-attachments/assets/1e88a550-9133-477d-a330-7e6788d9740f" width="500">
+
+Overall the mapping quality seems good and can be used for counting the genes.
 
 Questions:
 
+**19. What percentage of your reads map back to your contigs? Why do you think that is?**
 
-## Post mapping QC
+| Sample ID | Condition | Reads mapped to contigs (%) |
+|---|---|---|
+| ERR1797972 | BHI | 98.56% |
+| ERR1797973 | BHI | 98.63% |
+| ERR1797974 | BHI | 98.61% |
+| ERR1797969 | Human serum | 98.22% |
+| ERR1797970 | Human serum | 98.33% |
+| ERR1797971 | Human serum | 98.26% |
 
-BH
+Looking at the results we can see that 98-99% of reads from both conditions were mapped back to the contigs. This means that the assembly was good as the transcripts map back to their genomic locations. The very small percentage of unmapped reads that are left might be due to unremoved low-quality reads or maybe a part of assembly was not fully correct.
 
-<img width="802" height="723" alt="image" src="https://github.com/user-attachments/assets/bd2a55f5-2b0d-4409-85ea-1602d1e7fefe" />
+**20. What do you interpret from your read coverage differences across the genome?**
 
-serum
+Mean coverage and SD from Qualimap:
 
-<img width="801" height="727" alt="image" src="https://github.com/user-attachments/assets/1e88a550-9133-477d-a330-7e6788d9740f" />
+| Sample ID   | Mean coverage | SD coverage |
+|---|---|---|
+| ERR1797972  | 845.5152× | 5081.3420× |
+| ERR1797973  | 847.3444× | 5084.4979× |
+| ERR1797974  | 766.0235× | 4502.3214× |
+| ERR1797969  | 798.8906× | 28421.9706× |
+| ERR1797970  | 903.6792× | 28988.8388× |
+| ERR1797971  | 859.7364× | 29472.7305× |
 
->20 mean supposed to be good
+We can see high mean coverage values in all samples and relatively they do not differ by that much. The biggest difference can be seen in SD of coverage where it is ~6 times higher in human serum samples than in BHI. This means that the distribution of coverage is highly uneven. This could be caused by big differences in gene expression levels and this could mean that in human serum some genes become very highly expressed compared to others. In BHI SD is much lower which could mean that gene expression levels are more even across the genome compared to the harsh conditions of human serum. 
+
+**21. Do you see big differences between replicates?**
+
+The differences between replicates are small. The mapping rates and coverage statistics are very similar between the three replicates of each condition with only minor variations. 
 
 ## Count analysis
+
+
 
 plotMA
 

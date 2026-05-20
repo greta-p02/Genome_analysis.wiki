@@ -73,7 +73,7 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 | RNA-seq Illumina QC + trimming + post QC | FASTQC, Trimmomatic | .fastq.gz | .html / .fq | ~10 min / ~50 min | 04-27 |
 | Mapping of assembled genome and RNA-seq | BWA | .fasta, .fq | .sam | ~30 min | 04-28 |
 | Processing of mapping | SAMtools | .sam | .bam | ~30 min (?) | 04-28 |
-| Reads counting | HTSeq | .gff, .bam | .readcount.txt | ~2–7 h | 05-05 |
+| Reads counting | HTSeq | .gff, .bam | .txt | ~2–7 h | 05-05 |
 | Differential expression | DESeq2 | .readcount.txt | .png | - | 05-09 |
 
 

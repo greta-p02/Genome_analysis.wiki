@@ -9,8 +9,6 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 2. Annotate the assembled genome of _Enterococcus faecium_;
 3. Compare the synteny of assembled genome with an (organism) reference genome;
 4. Analyze differential RNA expression of _Enterococcus faecium_ in human serum
-5. Evaluate antibiotic resistance potential of _Enterococcus faecium_ (possible extra analysis)
-6. Identify essential genes for growth in human serum based on the Tn-Seq data analysis (possible extra analysis)
 
 ## Data used in the project
 
@@ -29,25 +27,21 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
     * Assembly (Canu)
     * Mapping with Illumina reads (BWA, SAMtools)
     * Polishing (Pilon)
-    * Post QC (QUAST, BUSCO, CheckM)
+    * Post QC (QUAST, BUSCO)
 * With Nanopore + Illumina reads:
-    * Illumina reads QC (FASTQC)
-    * Illumina reads trimming (Trimmomatic)
-    * Illumina reads QC after trimming (FASTQC)
     * Assembly (SPAdes)
-    * Polishing (Pilon)
-    * Post QC (QUAST, BUSCO, CheckM)
+    * Post QC (QUAST, BUSCO)
 * Structural comparison between the two assembled genomes (MUMmer)
 
 **2. Genome annotation:**
 
 * Primary structural and functional annotation (Prokka)
-* Refinement of the annotation (possible extra analysis)
+* Refinement of the annotation (EggNOG)
 
 **3. Synteny comparison with a closely related genome:**
 
 * Blast search (BLASTn)
-* Visualization (Artemis)
+* Visualization (ACT)
 
 **4. RNA-Seq reads alignment against the assembled genome:**
 * RNA-seq reads QC (FASTQC)
@@ -56,15 +50,9 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 * Mapping assembled genome and RNA-seq reads (BAM)
 * Processing (SAMtools)
 * Read counting (HTSeq)
-* Could be used for refining annotation (possible extra analysis)
 
 **5. Differential expression analysis between rich medium and heat-inactivated serum conditions:**
 * R script (Deseq2 R module)
-
-**6. Evaluate antibiotic resistance potential (possible extra analysis)**
-
-**7. Identify essential genes for growth in human serum based on the Tn-Seq data analysis (possible extra analysis)**
-
 
 
 # Time plan

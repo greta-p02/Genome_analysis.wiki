@@ -76,7 +76,7 @@ It can correct wrong bases that might have been introduced due to sequencing err
 
 ## Nanopore + Illumina reads assembly using SPAdes (extra analysis)
 
-The genome was also assembled using a hybrid assembler SPAdes (version 4.2.0) which can combine long reads (Nanopore) and short reads (Illumina). SPAdes constructs a de Brujin graph from Illumina reads and then uses Nanopore reads to resolve repeats and complex regions. Combing both strategies can improve continuity and accuracy of the assembly as Illumina reads are more accurate but short and Nanopore reads are long but more error prone.
+To see how different data and assembler perform for the same organism, the genome was also assembled using a hybrid assembler SPAdes (version 4.2.0) which can combine long reads (Nanopore) and short reads (Illumina). SPAdes constructs a de Brujin graph from Illumina reads and then uses Nanopore reads to resolve repeats and complex regions. Combing both strategies can improve continuity and accuracy of the assembly as Illumina reads are more accurate but short and Nanopore reads are long but more error prone.
 
 ```bash
 spades.py \
@@ -197,7 +197,7 @@ Similar to the results of Canu assembly, SPAdes also demonstrate nearly all BUSC
 
 ## Polishing
 
-After evaluating the assemblies, Canu assembly was selected for downstream analyses. The next step was polishing the chosen assembly. For that Pilon (version 1.24) was used. Pilon uses short reads to improve the assemblies by correcting bases and small indels, therefore here Illumina paired-end short reads (the same sequencing data that was used for SPAdes hybrid assmbly) were used. For Pilon to make the corrections, first the short reads need to be mapped to the assembly. mem from bwa (version 0.7.19) was used to map the reads and SAMtools (version 1.22.1) were used to sort and index the mapped reads. 
+After evaluating the assemblies, Canu assembly was selected for downstream analyses. The next step was polishing the chosen assembly to improve its quality by correcting small mistakes in the sequences. For that Pilon (version 1.24) was used. Pilon uses short reads to improve the assemblies by correcting bases and small indels, therefore here Illumina paired-end short reads (the same sequencing data that was used for SPAdes hybrid assmbly) were used. For Pilon to make the corrections, first the short reads need to be mapped to the assembly. mem from bwa (version 0.7.19) was used to map the reads and SAMtools (version 1.22.1) were used to sort and index the mapped reads. 
 
 Mapping of the reads:
 
@@ -263,7 +263,7 @@ To asses the polishing step the same scripts of QUAST and BUSCO were ran on the 
 
 **3. How did the quality of your genome change after polishing?**
 
-I would say the quality of the genome very little as all the metrics from the QUAST are pretty much the same. The longest contig, N50 and total length of assembly became a few hundred bases longer. The number of indels when comparing to the reference genome went down from 533 to 444. BUSCO score improved as one more complete BUSCO and one fewer fragmented BUSCO were found. Even though the improvement is very little, it is still an improvement.
+I would say the quality of the genome changed very little as all the metrics from the QUAST are pretty much the same. The longest contig, N50 and total length of assembly became a few hundred bases longer. The number of indels when comparing to the reference genome went down from 533 to 444. BUSCO score improved as one more complete BUSCO and one fewer fragmented BUSCO were found. Even though the improvement is very little, it is still an improvement.
 
 **4. Why do we typically use Illumina reads for polishing?**
 
@@ -274,6 +274,8 @@ Illumina reads offer a way higher base-level accuracy compared to long-read sequ
 I think the quality of the original assembly was already high as the polishing made only a few changes in total. Some small base changes and breaks were resolved and one BUSCO was fixed but no major changes.
 
 # 4. Annotation of the assembly
+
+The next step was to annotate the assembled and polished genome. Annotations are done to identify genomic features and also assign biological functions to the genes and proteins that were found. This later helps with interpretations of further analyses (here for the differential expression).
 
 ## Prokka
 
@@ -548,7 +550,7 @@ Report for mapping of BHI sequences (ERR1797972 sample):
 
 <img src="https://github.com/user-attachments/assets/bd2a55f5-2b0d-4409-85ea-1602d1e7fefe" width="500">
 
-Report for mapping of human serum sequences (:
+Report for mapping of human serum sequences (ERR1797969 sample):
 
 <img src="https://github.com/user-attachments/assets/1e88a550-9133-477d-a330-7e6788d9740f" width="500">
 

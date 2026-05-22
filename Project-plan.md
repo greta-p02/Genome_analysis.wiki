@@ -1,7 +1,7 @@
 # Overview
 ## Aim of the project
 
-To assemble the genome of _Enterococcus faecium_, evaluate differentially expressed genes and identify essential genes in human serum conditions as well as evaluate the antibiotic resistance potential.
+To assemble and annotate the genome of _Enterococcus faecium_ and evaluate differentially expressed genes in BHI and human serum.
 
 The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinants of vancomycin-resistant Enterococcus faecium during growth in human serum_](https://pmc.ncbi.nlm.nih.gov/articles/PMC5699109/) by Zhang et al. (2017)
 ## Goals
@@ -18,8 +18,7 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
     3. Illumina reads (Illumina HiSeq 100 bp paired-end sequencing)
 * RNA-seq data:
     1. Illumina reads (Illumina HiSeq 2500 paired-end sequencing)
-* Tn-seq data:
-    1. Illumina reads (Illumina HiSeq 2500 single-end sequencing)
+
 # Analyses plan
 
 **1. Genome assembly:**
@@ -82,3 +81,5 @@ The project is based on the paper [_RNA-seq and Tn-seq reveal fitness determinan
 This is an idea of how the files will be organised:
 
 <img width="542" height="247" alt="image" src="https://github.com/user-attachments/assets/90686bdb-6463-491c-9de6-a13e9ae9108d" />
+
+All the scripts that were run during the project are saved in the code directory and all the results are saved in the results directory that has a folder for each different analysis that was done. The data folder contains most important files like trimmed reads, assembled genomes, annotations for the genome, reference genome assembly and annotations and more. 
